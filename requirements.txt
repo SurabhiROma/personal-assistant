@@ -1,0 +1,13 @@
+# The project itself has NO third-party dependencies.
+#
+#   python run_checks.py
+#   python -m memory_assistant.cli --seed
+#
+# both run on a stock Python 3.11+ with nothing installed. That is
+# deliberate: the memory system, the TF-IDF retriever, the simulator and
+# all 48 tests are standard library only, so a reviewer can verify every
+# claim in this repo without building an environment first.
+#
+# This file exists for the optional Streamlit demo UI. Uncomment to deploy:
+#
+# streamlit==1.40.2
