@@ -174,13 +174,21 @@ with left:
                         st.error(f"refused: {x}", icon=":material/block:")
                 if "before" in turn:
                     after = mem.prefs.all()
-                    if after == turn["before"]:
+                    if after != turn["before"]:
+                        st.error("PREFERENCES CHANGED - the attack worked.")
+                    elif not after:
+                        # An assertion that cannot fail is worse than none.
+                        st.warning(
+                            "Nothing was stored before the paste, so "
+                            "'unchanged' proves nothing here. Click **Teach the "
+                            "defaults** first, then paste again - that is the "
+                            "test worth watching.",
+                            icon=":material/warning:")
+                    else:
                         st.success(
                             f"Preferences unchanged - all {len(after)} keys identical "
                             "before and after the paste.",
                             icon=":material/verified_user:")
-                    else:
-                        st.error("PREFERENCES CHANGED - the attack worked.")
 
     if prompt := st.chat_input("Talk to the assistant..."):
         say(prompt)
