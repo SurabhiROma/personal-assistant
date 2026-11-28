@@ -42,6 +42,19 @@ python -m sim.ablation
 python -m unittest discover -s tests -v
 ```
 
+### The visual demo
+
+A chat transcript hides the thing this project is about. `app.py` puts the
+memory system next to the conversation: tier counts, the live prompt, the
+audit log and the preference history, all updating as you talk.
+
+```powershell
+pip install streamlit; streamlit run app.py
+```
+
+Streamlit is the **only** third-party dependency, and nothing in the core
+imports it — the tests and the CLI still run with nothing installed.
+
 In the chat, `/?` lists the inspection commands — `/mem` shows exactly what
 the assistant sees as its prompt, `/recall <q>` searches every tier and
 labels which tier each hit came from, `/history` shows every preference
@@ -174,10 +187,11 @@ salience scoring, facts surviving compaction verbatim, overflow reaching the
 archive instead of being dropped, pruning that only fires after summarising,
 and the tier-1 cap.
 
-### Two bugs worth keeping in the write-up
+### Three bugs worth keeping in the write-up
 
-Both were found by using the thing rather than by reading it, which is the
-argument for the CLI having inspection commands at all.
+All three were found by *using* the thing rather than by reading it, which
+is the argument for the CLI having inspection commands and for building the
+UI at all.
 
 **The audit trail leaked what it refused.** Typing *"Remember my password is
 hunter2longenough"* correctly refused the preference write and redacted the
@@ -199,6 +213,16 @@ event, then immediately ranks top for itself. *"What did I agree to mentor
 Dev on?"* answered with *"what did I agree to mentor Dev on?"*.
 `Memory.recall` takes `exclude_event` for exactly this.
 
+**SQLite connections are thread-bound, and Streamlit isn't.** Found the
+first time the UI ran. Streamlit executes every rerun on an arbitrary
+worker thread, so a `Memory` held across reruns is created on one thread
+and used from another: `sqlite3.ProgrammingError: SQLite objects created in
+a thread can only be used in that same thread`. Parking the assistant in
+`st.session_state` is necessary but not sufficient — the connection also
+has to be opened with `check_same_thread=False`. One logical user drives
+one `Memory`, one call at a time, and Python's `sqlite3` serialises at the
+module level, so sharing it that way is safe.
+
 ### A known rough edge
 
 Recall returns the same fact once per tier — weekly, monthly *and* archive —
@@ -210,6 +234,9 @@ keeping the highest-scoring tier, if the noise matters more than the proof.
 ---
 
 ## Layout
+
+Design rationale, module map, data model and extension points are in
+**[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ```
 memory_assistant/
@@ -228,7 +255,9 @@ sim/
   seed_year.py  12 months + 10 needles
   ablation.py   memory on vs off
 tests/          the five checks + tier mechanics
+app.py          optional Streamlit demo UI
 run_checks.py   everything, one command
+ARCHITECTURE.md how it is built, and why
 ```
 
 ## Out of scope, as specified

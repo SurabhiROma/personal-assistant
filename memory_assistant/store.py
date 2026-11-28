@@ -74,7 +74,13 @@ class Store:
         self.path = str(path)
         if self.path != ":memory:":
             Path(self.path).parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(self.path)
+        # check_same_thread=False because a host may not keep one thread per
+        # user. Streamlit, for instance, runs every rerun on an arbitrary
+        # worker thread, so a Memory held across reruns is created on one
+        # thread and used from another. One Memory is only ever driven by one
+        # logical user, one call at a time, and Python's sqlite3 serialises
+        # at the module level, so sharing the connection this way is safe.
+        self.db = sqlite3.connect(self.path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         self.db.commit()

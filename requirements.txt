@@ -1,13 +1,14 @@
-# The project itself has NO third-party dependencies.
+# This file exists for the OPTIONAL Streamlit demo UI (app.py), and for
+# Streamlit Community Cloud, which requires it at the repo root.
 #
-#   python run_checks.py
-#   python -m memory_assistant.cli --seed
+# The memory system itself has NO third-party dependencies:
+#
+#   python run_checks.py                      # 48 tests
+#   python -m memory_assistant.cli --seed     # chat, day 365
 #
 # both run on a stock Python 3.11+ with nothing installed. That is
-# deliberate: the memory system, the TF-IDF retriever, the simulator and
-# all 48 tests are standard library only, so a reviewer can verify every
+# deliberate - the tiers, the TF-IDF retriever, the simulator and the whole
+# test suite are standard library only, so a reviewer can verify every
 # claim in this repo without building an environment first.
-#
-# This file exists for the optional Streamlit demo UI. Uncomment to deploy:
-#
-# streamlit==1.40.2
+
+streamlit>=1.40,<2
